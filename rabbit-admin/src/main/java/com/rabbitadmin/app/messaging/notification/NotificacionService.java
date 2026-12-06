@@ -1,13 +1,23 @@
 package com.rabbitadmin.app.messaging.notification;
 
+import java.time.LocalDateTime;
+
+import org.springframework.stereotype.Service;
+
+import com.rabbitadmin.app.messaging.bandeja.BandejaMensajes;
+import com.rabbitadmin.app.messaging.bandeja.BandejaMensajes.Notificacion;
 import com.rabbitadmin.app.messaging.error.MensajeNoProcesableException;
 import com.rabbitadmin.app.messaging.event.PedidoEvent;
+
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class NotificacionService {
+
+    private final BandejaMensajes bandeja;
 
     public String notificar(PedidoEvent evento) {
         if (evento == null || evento.pedidoId() == null || evento.tipoEvento() == null) {
@@ -25,6 +35,7 @@ public class NotificacionService {
         };
 
         log.info("[NOTIFICACION] para {}: {}", evento.clienteEmail(), mensaje);
+        bandeja.agregar(new Notificacion(evento.pedidoId(), evento.clienteEmail(), mensaje, LocalDateTime.now()));
         return mensaje;
     }
 }
